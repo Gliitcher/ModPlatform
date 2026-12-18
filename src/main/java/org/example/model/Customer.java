@@ -32,6 +32,7 @@ public class Customer extends User implements RatingCalculable {
         this.balance = this.balance.add(amount);
     }
 
+    public void setBalance(BigDecimal balance) { this.balance = balance; }
     public double getRating() { return rating; }
     public void setRating(double rating) { this.rating = rating; }
     public BigDecimal getBalance() { return balance; }

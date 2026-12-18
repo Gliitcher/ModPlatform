@@ -85,4 +85,7 @@ public class Order implements Identifiable {
     public LocalDate getDeadline() { return deadline; }
     public OrderStatus getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setStatus(OrderStatus status) { this.status = status; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public void setDeveloper(Developer developer) { this.developer = developer; }
 }

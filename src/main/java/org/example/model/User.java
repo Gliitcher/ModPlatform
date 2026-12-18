@@ -26,9 +26,13 @@ public abstract class User implements Identifiable {
     @Override
     public Long getId() { return id; }
 
+    public void setId(Long id) { this.id = id; }
+
     public String getLogin() { return login; }
+    public String getPasswordHash() { return passwordHash; }
     public String getEmail() { return email; }
     public Role getRole() { return role; }
+    public LocalDate getRegistrationDate() { return registrationDate; }
 
     public abstract boolean hasAccess(String resource);
 }
