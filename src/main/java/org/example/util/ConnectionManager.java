@@ -9,24 +9,21 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 public final class ConnectionManager {
-    private static final HikariDataSource DATA_SOURCE;
+    private static volatile HikariDataSource dataSource = initFromProperties();
 
-    static {
+    private static HikariDataSource initFromProperties() {
         try (InputStream in = ConnectionManager.class
                 .getClassLoader().getResourceAsStream("db.properties")) {
             Properties props = new Properties();
-            if (in == null) {
-                throw new IllegalStateException("db.properties не найден в classpath");
-            }
-            props.load(in);
+            if (in != null) props.load(in);
 
             HikariConfig config = new HikariConfig();
-            config.setJdbcUrl(props.getProperty("db.url"));
-            config.setUsername(props.getProperty("db.user"));
-            config.setPassword(props.getProperty("db.password"));
+            config.setJdbcUrl(props.getProperty("db.url", "jdbc:postgresql://localhost:5432/modplatform"));
+            config.setUsername(props.getProperty("db.user", "postgres"));
+            config.setPassword(props.getProperty("db.password", "postgres"));
             config.setMaximumPoolSize(10);
             config.setConnectionTimeout(5_000);
-            DATA_SOURCE = new HikariDataSource(config);
+            return new HikariDataSource(config);
         } catch (Exception e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -34,7 +31,17 @@ public final class ConnectionManager {
 
     private ConnectionManager() {}
 
+    /** Используется только тестами. */
+    public static void overrideDataSource(String url, String user, String password) {
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(user);
+        config.setPassword(password);
+        config.setMaximumPoolSize(5);
+        dataSource = new HikariDataSource(config);
+    }
+
     public static Connection getConnection() throws SQLException {
-        return DATA_SOURCE.getConnection();
+        return dataSource.getConnection();
     }
 }
